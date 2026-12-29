@@ -38,6 +38,10 @@ Milestones overlap only when contracts are explicit and a review accepts the dep
 
 The [research register](docs/research/evidence-register.md) records published sources and licensing questions; it is not evidence that every document family has been fully validated. Priorities may change after spikes, user tests, and technical proof.
 
-## Foundation reconciliation gate (26 November 2026)
+## Foundation reconciliation gate — closed 28 December 2026
 
-Before milestone 02, review the existing foundation PR, recover approved walkthrough source and visual assets, reconcile product and architecture decisions against them, verify the Canva brand exports and record a baseline for implementation. See [experience handoff](docs/design/walkthrough.md) and [documentation index](docs/README.md). The next functional milestone remains create → edit → save → reopen → actual page preview → PDF, not further speculative design expansion.
+The gate is **closed for implementation of the first vertical slice**. The [closure record](docs/quality/foundation-reconciliation.md) reviews foundation PR #1, checks concurrent work, reconciles product and architecture decisions, records the prototype baseline and lists explicit deferrals.
+
+The approved interactive walkthrough source, approved screenshots and final Canva brand exports were **not** recovered. They remain owner-held and are not present or approved in this repository. They do not block the first slice because it adds no final brand artwork, tokens, fonts or product screenshots. See the [experience handoff](docs/design/walkthrough.md), [brand guidance](docs/assets/brand/README.md), [documentation index](docs/README.md) and [first-slice plan](docs/plans/first-slice.md).
+
+The next functional milestone remains create → edit → save → reopen → actual page preview → PDF, not further speculative design expansion.

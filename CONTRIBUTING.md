@@ -14,13 +14,13 @@ Include in each PR: purpose, linked requirement IDs, actual change vs planned, e
 
 ## Checks
 
-For application changes, plan to run the repository's scripts:
+For application changes, plan to run the repository's scripts with Bun:
 
-    npm run lint
-    npm run test
-    npm run build
+    bun run lint
+    bun run test
+    bun run build
 
-Declare which checks were actually run and their outcomes. Dependency management is currently inconsistent (npm and Bun lockfiles); do not silently regenerate or delete locks in unrelated PRs. CI is not established and cannot be assumed.
+Declare which checks were actually run and their outcomes. Bun is the only package manager and `bun.lock` is the single canonical lockfile. Install with `bun install --frozen-lockfile`. Do not add another lockfile or regenerate `bun.lock` in unrelated PRs. CI is not established and cannot be assumed.
 
 For documentation-only work, check Markdown links, file paths, accurate present/planned states, and consistent requirement IDs. No runtime test claim follows from a docs-only change.
 

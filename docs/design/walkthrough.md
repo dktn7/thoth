@@ -1,6 +1,6 @@
 # THOTH · Experience handoff
 
-Status: reconciliation draft, 26 November 2026. Based on owner-approved design direction from prior conversations; original interactive source and screenshots have not yet been recovered or inspected for this commit.
+**Status:** Reconciliation closed for the first functional slice on 28 December 2026. Based on owner-approved design direction from prior conversations; the original interactive source and approved screenshots have not been recovered and remain deferred. See the [gate closure record](../quality/foundation-reconciliation.md).
 
 ## Preserve
 
@@ -27,11 +27,13 @@ This is a proposed acceptance journey, not a transcript or a claim that every st
 | Brand | Existing raster logo | Obtain approved Canva variants, exact colours and typography |
 | Persistence/export | Not established by prior inspection | Verify source and build end-to-end tests |
 
-## Acceptance before implementation
+## Gate disposition
 
-Recover original prototype source and approved screenshots; record asset provenance, exact interaction states and owner decisions; compare with current source; resolve conflicts in requirements and architecture; create bounded implementation issues. Do not reconstruct missing screenshots or invent approved design tokens. Keep manual editing usable without AI.
+The foundation reconciliation gate closed on 28 December 2026 for the [first vertical slice](../plans/first-slice.md). It reconciled the documented product and architecture decisions and recorded the prototype baseline. The original interactive walkthrough source and approved screenshots were not recovered and remain a carry-forward asset item; no screenshot or design token was reconstructed.
 
-See [brand guidance](../assets/brand/README.md), [roadmap](../../ROADMAP.md) and [requirements](../../SPECIFICATIONS.md).
+When owner-supplied walkthrough material becomes available, record its provenance, version, exact interaction states and usage rights, then compare it with the current source. Keep manual editing usable without AI.
+
+See [brand guidance](../assets/brand/README.md), [roadmap](../../ROADMAP.md), [requirements](../../SPECIFICATIONS.md) and the [gate closure record](../quality/foundation-reconciliation.md).
 
 ## Recovered v1.3 journey contracts
 
