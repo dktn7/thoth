@@ -8,7 +8,7 @@ Read [PRODUCT.md](PRODUCT.md), [SPECIFICATIONS.md](SPECIFICATIONS.md), [ROADMAP.
 
 ## Branches and pull requests
 
-Use feature/<short-name>, fix/<short-name>, docs/<short-name> or foundation/<short-name>. Never commit directly to main. Prefer small PRs with one goal. Request review before merge. Keep concurrent agent work on separate branches; rebase carefully and never force-update another contributor's branch.
+Use feature/<short-name>, fix/<short-name>, docs/<short-name> or foundation/<short-name>. Start feature branches from develop. Target pull requests at develop. Merge tested releases to main. Never commit directly to main. Prefer small PRs with one goal. Request review before merge. Keep concurrent agent work on separate branches; rebase carefully and never force-update another contributor's branch.
 
 Include in each PR: purpose, linked requirement IDs, actual change vs planned, evidence, tests, known limitations, migration/data impact, docs updates, and UI screenshots if applicable. Do not merge unfinished behaviour based on screenshots alone.
 
