@@ -1,125 +1,182 @@
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
+import { locales } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
-import { useEffect, useRef, useCallback } from "react";
-import { useWorkspace } from "@/contexts/WorkspaceContext";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  canonicalDocumentToEditorInitialContent,
+  editorBlocksToCanonicalBlocks,
+  sliceBlockNoteSchema,
+} from "@/editor";
+import type { CanonicalDocumentV1 } from "@/document";
+import { useDocumentWorkspace } from "@/contexts/documentWorkspaceContext";
 
-const SECTIONS = [
-  { type: "heading" as const, content: "Welcome to THOTH", props: { level: 1 as const } },
-  { type: "paragraph" as const, content: "Start writing your document here. THOTH provides a clean, distraction-free environment for your work." },
-  { type: "heading" as const, content: "Chapter 1: Introduction", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "This section covers the foundational concepts and principles that underpin the entire document. Write freely — the Neural Brain tracks your focus in real time." },
-  { type: "heading" as const, content: "Chapter 2: Research", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Document your research findings, data sources, and methodology in this section." },
-  { type: "heading" as const, content: "Chapter 3: Analysis", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Analyze the data collected in the previous chapter and present your interpretations." },
-  { type: "heading" as const, content: "Chapter 4: Synthesis", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Bring together all threads of research and analysis into a cohesive narrative." },
-  { type: "heading" as const, content: "Chapter 5: Implementation", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Detail the practical steps and processes needed to execute the plan." },
-  { type: "heading" as const, content: "Chapter 6: Results", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Present your findings and outcomes with supporting evidence." },
-  { type: "heading" as const, content: "Chapter 7: Conclusion", props: { level: 2 as const } },
-  { type: "paragraph" as const, content: "Summarize the key takeaways and suggest directions for future work." },
-];
+const EDITOR_DICTIONARY = {
+  ...locales.en,
+  placeholders: {
+    ...locales.en.placeholders,
+    default: "Start writing…",
+  },
+};
 
-// Map headings to page indices (8 pages total)
-const HEADING_INDICES = SECTIONS
-  .map((s, i) => (s.type === "heading" ? i : -1))
-  .filter((i) => i >= 0);
+/**
+ * Owns one BlockNote editor instance for one opened document. It is keyed by
+ * the workspace session, so saving does not remount the editor and undo
+ * history stays intact. Opening another document starts a fresh editor.
+ */
+const EditorSurface = ({ initialDocument }: { initialDocument: CanonicalDocumentV1 }) => {
+  const { applyEditorBlocks, reportUnsupportedEditorContent, createEmptyBlockId, blockScrollRequest } =
+    useDocumentWorkspace();
+  const applyBlocksRef = useRef(applyEditorBlocks);
+  const reportUnsupportedRef = useRef(reportUnsupportedEditorContent);
+  applyBlocksRef.current = applyEditorBlocks;
+  reportUnsupportedRef.current = reportUnsupportedEditorContent;
+  const editorHostRef = useRef<HTMLDivElement>(null);
 
-const PaperEditor = () => {
-  const { setActiveSection, setTotalSections, scrollToSection, clearScrollRequest } = useWorkspace();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [initialContent] = useState(() =>
+    canonicalDocumentToEditorInitialContent(initialDocument, { createEmptyBlockId }),
+  );
 
   const editor = useCreateBlockNote({
-    initialContent: SECTIONS.map((s) => {
-      if (s.type === "heading") {
-        return { type: "heading", content: s.content, props: { level: s.props!.level } };
-      }
-      return { type: "paragraph", content: s.content };
-    }),
+    schema: sliceBlockNoteSchema,
+    trailingBlock: false,
+    dictionary: EDITOR_DICTIONARY,
+    initialContent,
   });
 
-  useEffect(() => {
-    setTotalSections(HEADING_INDICES.length);
-  }, [setTotalSections]);
-
-  // Scroll tracking — detect which section is visible
-  const handleScroll = useCallback(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const editorEl = container.querySelector(".bn-editor");
-    if (!editorEl) return;
-
-    const blocks = editorEl.querySelectorAll("[data-node-type='blockContainer']");
-    if (!blocks.length) return;
-
-    const containerRect = container.getBoundingClientRect();
-    const viewportMid = containerRect.top + containerRect.height * 0.3;
-
-    let currentHeadingPage = 0;
-    let headingCount = -1;
-
-    for (let i = 0; i < blocks.length; i++) {
-      const block = blocks[i];
-      const heading = block.querySelector("[data-node-type='heading']");
-      if (heading) {
-        headingCount++;
-      }
-      const rect = block.getBoundingClientRect();
-      if (rect.top <= viewportMid) {
-        currentHeadingPage = Math.max(0, headingCount);
-      }
+  const handleChange = useCallback(() => {
+    const conversion = editorBlocksToCanonicalBlocks(editor.document, initialDocument.id);
+    if (conversion.status === "ok") {
+      applyBlocksRef.current(conversion.blocks);
+    } else {
+      reportUnsupportedRef.current(conversion.reason);
     }
+  }, [editor, initialDocument.id]);
 
-    setActiveSection(currentHeadingPage);
-  }, [setActiveSection]);
-
+  // Outline navigation: scroll the editor to the requested block. The DOM
+  // lookup stays inside this editor surface, not in the Outline component.
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    // Initial check
-    setTimeout(handleScroll, 500);
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
-
-  // Handle scroll-to requests from thumbnail clicks
-  useEffect(() => {
-    if (scrollToSection === null) return;
-    const container = containerRef.current;
-    if (!container) return;
-
-    const editorEl = container.querySelector(".bn-editor");
-    if (!editorEl) return;
-
-    const blocks = editorEl.querySelectorAll("[data-node-type='blockContainer']");
-    let headingCount = -1;
-
-    for (let i = 0; i < blocks.length; i++) {
-      const heading = blocks[i].querySelector("[data-node-type='heading']");
-      if (heading) {
-        headingCount++;
-        if (headingCount === scrollToSection) {
-          blocks[i].scrollIntoView({ behavior: "smooth", block: "start" });
-          break;
+    if (!blockScrollRequest) {
+      return;
+    }
+    const host = editorHostRef.current;
+    if (!host) {
+      return;
+    }
+    const containers = host.querySelectorAll('[data-node-type="blockContainer"]');
+    for (const container of Array.from(containers)) {
+      if (container.getAttribute("data-id") === blockScrollRequest.blockId) {
+        if (typeof container.scrollIntoView === "function") {
+          container.scrollIntoView({ behavior: "smooth", block: "center" });
         }
+        break;
       }
     }
-
-    clearScrollRequest();
-  }, [scrollToSection, clearScrollRequest]);
+  }, [blockScrollRequest]);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-full flex items-start justify-center overflow-y-auto bg-muted/30 p-8"
-    >
-      <div className="w-full max-w-[720px] min-h-[calc(100vh-8rem)] thoth-paper rounded-lg">
-        <BlockNoteView editor={editor} theme="light" />
+    <div ref={editorHostRef}>
+      <BlockNoteView
+        editor={editor}
+        theme="light"
+        onChange={handleChange}
+        formattingToolbar={false}
+        linkToolbar={false}
+        slashMenu={false}
+        sideMenu={false}
+        filePanel={false}
+        tableHandles={false}
+        emojiPicker={false}
+      />
+    </div>
+  );
+};
+
+const PaperEditor = () => {
+  const {
+    activeDocument,
+    sessionId,
+    listStatus,
+    createDocument,
+    updateTitle,
+    unsupportedReason,
+    saveMessage,
+    status,
+  } = useDocumentWorkspace();
+
+  if (!activeDocument) {
+    const loading = listStatus === "loading";
+    return (
+      <div className="h-full flex items-center justify-center bg-muted/30 p-8">
+        <div className="max-w-sm text-center space-y-3">
+          <h2 className="font-display text-lg font-semibold text-foreground">
+            {loading ? "Loading documents…" : "No document is open"}
+          </h2>
+          {!loading && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Create a new document or open a saved one from the Documents panel.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  void createDocument();
+                }}
+                className="inline-flex items-center justify-center h-8 px-3 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              >
+                New document
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const alerts: string[] = [];
+  if (unsupportedReason) {
+    alerts.push(`This content cannot be saved: ${unsupportedReason}`);
+  }
+  if (status === "conflict" && saveMessage) {
+    alerts.push(
+      `${saveMessage} Your edits were not saved and stay in this tab. Reload the page to open the saved copy.`,
+    );
+  } else if (status === "save-failed" && saveMessage) {
+    alerts.push(saveMessage);
+  }
+
+  return (
+    <div className="h-full overflow-y-auto bg-muted/30 p-8">
+      <div className="w-full max-w-[720px] mx-auto min-h-[calc(100vh-8rem)] thoth-paper rounded-lg pb-2">
+        <div className="px-8 pt-6">
+          <label htmlFor="document-title" className="sr-only">
+            Document title
+          </label>
+          <input
+            id="document-title"
+            name="title"
+            type="text"
+            value={activeDocument.title}
+            onChange={(event) => updateTitle(event.target.value)}
+            placeholder="Untitled document"
+            autoComplete="off"
+            className="w-full bg-transparent font-display text-3xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/60 border-b border-transparent focus:border-border pb-1"
+          />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Plain text only. Type #, ## or ### followed by a space to make a heading.
+          </p>
+          {alerts.map((message, index) => (
+            <div
+              key={index}
+              role="alert"
+              className="mt-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            >
+              {message}
+            </div>
+          ))}
+        </div>
+        <EditorSurface key={sessionId} initialDocument={activeDocument} />
       </div>
     </div>
   );

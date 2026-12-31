@@ -39,4 +39,14 @@ THOTH is intended to offer more than rich text: named/inherited styles, sections
 
 Record each candidate's tested version, fixture, result, limitations and evidence. An engine may be retained with a separate pagination and export pipeline if the combined architecture works. Document the decision and migration plan in an ADR *before* replacing the live editor.
 
+## Bounded S3 spike evidence — BlockNote 0.22.0
+
+Recorded 29 December 2026. Scope: the first-slice S3 adapter only. This does not close the decision or change the scorecard.
+
+- Tested version: installed `@blocknote/core`, `@blocknote/react` and `@blocknote/mantine` 0.22.0.
+- Schema: `BlockNoteSchema.create` with only `paragraph` and `heading` (levels 1–3) block specs, the built-in `text` and `link` inline content, and an empty style schema. Default menus, toolbars and side menu are hidden; the automatic trailing block is disabled.
+- Verified: canonical block IDs are used as editor block IDs; the 24-block fixture round-trips with the same IDs and order; typing and undo/redo keep IDs; splitting a block keeps the original ID on the first part and gives the second part a new editor-generated ID; undo restores the single original block; Tab-created nested blocks, links, inline styles, non-default block properties and unsupported block types are rejected by the adapter with a reason.
+- Evidence: `src/editor/blockNoteAdapter.test.ts` and the S3 browser check recorded in [the first-slice plan](../plans/first-slice.md).
+- Not tested here: long-document performance, custom semantic blocks, rich clipboard input, accessibility audit, export fidelity and stable IDs across cut/paste or drag/move. The decision stays open.
+
 References: [BlockNote documentation](https://www.blocknotejs.org/docs), [Tiptap documentation](https://tiptap.dev/docs), [ProseMirror documentation](https://prosemirror.net/docs/). These are evaluation starting points, not proof of compatibility.

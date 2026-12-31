@@ -138,25 +138,18 @@ const NeuralBrainViewer = () => {
   const { activeSection, totalSections } = useWorkspace();
 
   return (
-    <div className="h-full flex flex-col glass-panel">
-      <div className="px-3 py-2.5 border-b">
-        <h3 className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Neural Brain
-        </h3>
-      </div>
-      <div className="flex-1 relative">
-        <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
-          <ambientLight intensity={0.5} />
-          <NeuralGraph activeSection={activeSection} totalSections={totalSections} />
-          <OrbitControls enableZoom enablePan={false} autoRotate autoRotateSpeed={0.5} />
-        </Canvas>
-        <div className="absolute bottom-3 left-3 right-3">
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-muted/80 backdrop-blur-sm">
-            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-            <span className="text-[10px] text-muted-foreground font-medium">
-              Neural network active — Section {activeSection + 1} focused
-            </span>
-          </div>
+    <div className="relative h-full w-full">
+      <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
+        <ambientLight intensity={0.5} />
+        <NeuralGraph activeSection={activeSection} totalSections={totalSections} />
+        <OrbitControls enableZoom enablePan={false} autoRotate autoRotateSpeed={0.5} />
+      </Canvas>
+      <div className="absolute bottom-3 left-3 right-3">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-muted/80 backdrop-blur-sm">
+          <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+          <span className="text-[10px] text-muted-foreground font-medium">
+            Neural network active — Section {activeSection + 1} focused
+          </span>
         </div>
       </div>
     </div>

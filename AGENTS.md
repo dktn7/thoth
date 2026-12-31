@@ -11,15 +11,22 @@ Read [PRODUCT.md](PRODUCT.md), [SPECIFICATIONS.md](SPECIFICATIONS.md), [ROADMAP.
 - Ordinary formatting, template selection and rules should not require AI. AI must be optional, scoped, reviewable, non-destructive and clearly attributed.
 - Never claim an unverified or planned feature is already live. Update docs when capability status actually changes.
 
+## Branch model
+
+- Feature branches start from develop.
+- Pull requests target develop.
+- Tested releases merge to main.
+- Never push directly to main.
+
 ## Working method
 
-1. Start from a current main/ref and check concurrent branches and pull requests. **Never push directly to main.**
-2. Work in a named branch for a bounded issue. Avoid large unrelated changes or speculative dependency updates.
+1. Start from a current develop branch and check concurrent branches and pull requests. **Never push directly to main.**
+2. Work in a named branch from develop for a bounded issue. Avoid large unrelated changes or speculative dependency updates.
 3. Refer to requirement IDs and state whether work is prototype, spike, implemented, verified or deferred.
 4. Design/document the schema and migration effects before introducing persisted properties or editor-specific data formats.
 5. Preserve content, IDs, manual edits, undo/redo behaviour, accessibility and export pathways. No silent whole-document rewrites.
 6. Test normal edits, invalid inputs, refresh/reopen, cancellation, large content and output fidelity where applicable. State what was *not* tested.
-7. Submit a descriptive PR with scope, evidence, screenshots for UI changes, and requirement impact. Do not self-merge without review.
+7. Submit a descriptive PR to develop with scope, evidence, screenshots for UI changes, and requirement impact. Do not self-merge without review.
 
 ## Architecture quality gates
 

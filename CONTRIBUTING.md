@@ -8,19 +8,19 @@ Read [PRODUCT.md](PRODUCT.md), [SPECIFICATIONS.md](SPECIFICATIONS.md), [ROADMAP.
 
 ## Branches and pull requests
 
-Use feature/<short-name>, fix/<short-name>, docs/<short-name> or foundation/<short-name>. Never commit directly to main. Prefer small PRs with one goal. Request review before merge. Keep concurrent agent work on separate branches; rebase carefully and never force-update another contributor's branch.
+Use feature/<short-name>, fix/<short-name>, docs/<short-name> or foundation/<short-name>. Start feature branches from develop. Target pull requests at develop. Merge tested releases to main. Never commit directly to main. Prefer small PRs with one goal. Request review before merge. Keep concurrent agent work on separate branches; rebase carefully and never force-update another contributor's branch.
 
 Include in each PR: purpose, linked requirement IDs, actual change vs planned, evidence, tests, known limitations, migration/data impact, docs updates, and UI screenshots if applicable. Do not merge unfinished behaviour based on screenshots alone.
 
 ## Checks
 
-For application changes, plan to run the repository's scripts:
+For application changes, plan to run the repository's scripts with Bun:
 
-    npm run lint
-    npm run test
-    npm run build
+    bun run lint
+    bun run test
+    bun run build
 
-Declare which checks were actually run and their outcomes. Dependency management is currently inconsistent (npm and Bun lockfiles); do not silently regenerate or delete locks in unrelated PRs. CI is not established and cannot be assumed.
+Declare which checks were actually run and their outcomes. Bun is the only package manager and `bun.lock` is the single canonical lockfile. Install with `bun install --frozen-lockfile`. Do not add another lockfile or regenerate `bun.lock` in unrelated PRs. CI is not established and cannot be assumed.
 
 For documentation-only work, check Markdown links, file paths, accurate present/planned states, and consistent requirement IDs. No runtime test claim follows from a docs-only change.
 

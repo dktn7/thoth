@@ -65,18 +65,18 @@ See [PRODUCT.md](PRODUCT.md), [SPECIFICATIONS.md](SPECIFICATIONS.md), [ROADMAP.m
 
 ## Run the current prototype
 
-Prerequisites: Node.js and npm. From the repository root:
+Prerequisites: Bun (tested with 1.3.14) and Node.js. From the repository root:
 
-    npm install
-    npm run dev
+    bun install --frozen-lockfile
+    bun run dev
 
 Available scripts:
 
-    npm run lint
-    npm run test
-    npm run build
+    bun run lint
+    bun run test
+    bun run build
 
-The repository currently includes multiple lockfiles (npm and Bun). **Package-manager standardisation is still an open task**; dependency installation may update local lockfiles. No CI assurance is claimed here.
+Bun is the only package manager. `bun.lock` is the single canonical lockfile. Do not add another lockfile or regenerate `bun.lock` without a dependency change. No CI assurance is claimed here.
 
 ## Contributing
 

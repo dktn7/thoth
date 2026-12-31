@@ -18,3 +18,5 @@ This index is the entry point for contributors and coding agents. Product intent
 | Contribution | [Agent instructions](../AGENTS.md) · [Contributing](../CONTRIBUTING.md) |
 
 The existing application remains an early prototype. The walkthrough is a design reference, not evidence of production functionality.
+
+Implementation planning: [Foundation reconciliation gate](quality/foundation-reconciliation.md) · [First vertical slice](plans/first-slice.md).

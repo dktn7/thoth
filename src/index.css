@@ -81,6 +81,80 @@
     background: hsl(var(--paper));
     box-shadow: var(--paper-shadow);
   }
+
+  /* True-size 210 x 297 mm A4 page drawn from the shared PageModel. */
+  .thoth-page-surface {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Inter", sans-serif;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .thoth-page-line {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    white-space: pre;
+    overflow: visible;
+  }
+
+  .thoth-page-number {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    color: #4b5563;
+    font-family: "Inter", sans-serif;
+    font-weight: 400;
+  }
+
+  /* Print-only surface: hidden on screen, full A4 pages on paper. */
+  .thoth-print-root {
+    display: none;
+  }
+}
+
+/* Print-to-PDF export: fixed A4 portrait, no browser margins and only the
+   same PageModel pages that the preview renders. Text stays text. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  .thoth-print-root {
+    display: block !important;
+  }
+
+  .thoth-print-page {
+    width: 210mm;
+    height: 297mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .thoth-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }
 
 /* BlockNote overrides */
